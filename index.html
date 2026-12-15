@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOSH</title>
+<meta name="description" content="NOSH: Nelson Off-Shift Hangouts. Post a plan, see who's in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#1c1826);--ink:light-dark(#2b2540,#f3eefb);--soft:light-dark(#5d5670,#c9c1d9);--line:light-dark(#ece4f4,#3a3350);--peach:light-dark(#ffdccb,#5a3a33);--mint:light-dark(#cfeee1,#284a3f);--lilac:light-dark(#e2daf8,#3a3258);--sky:light-dark(#d4e8fb,#26405a);--acc:light-dark(#d6457a,#ff8fb6);--card:light-dark(#fff,#2a2438)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .4em}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:16px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;font-weight:700;cursor:pointer;background:var(--lilac)}
+.btn.main{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--lilac);padding:14px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:Fredoka,sans-serif;font-size:30px;font-weight:600;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:transparent;font-weight:700;cursor:pointer}
+nav button[aria-current=page]{background:var(--card)}
+</style>
+<header>
+  <div class="wrap">
+    <p class="logo">NOSH</p>
+    <nav id="nav" class="hide">
+      <button data-go="board" aria-current="page">Plans</button>
+      <button data-go="post">Post a plan</button>
+      <button data-go="me">Me</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="loading" style="padding:40px 0">Loading NOSH…</p>
+
+  <style>
+  #join{padding:28px 0 48px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg label{margin:0;font-weight:700}
+  .seg input{position:absolute;opacity:0;width:1px;height:1px}
+  .seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+  .seg input:checked+span{background:var(--mint);border-color:transparent}
+  .seg input:focus-visible+span{outline:3px solid var(--acc)}
+  .err{color:var(--acc);font-weight:700;margin-top:12px}
+  </style>
+  <section id="join" class="hide">
+    <h1 style="font-size:34px">Welcome to NOSH</h1>
+    <p>Nelson Off-Shift Hangouts: doctors at Nelson Hospital making plans outside work. Enter the invite code from the NOSH WhatsApp group to join.</p>
+    <form id="joinForm">
+      <label for="jCode">Invite code</label>
+      <input id="jCode" autocomplete="off" autocapitalize="none" required>
+      <div class="grid2">
+        <div><label for="jName">First name or nickname</label><input id="jName" maxlength="30" required></div>
+        <div><label for="jDept">Department</label><input id="jDept" list="depts" maxlength="40" required></div>
+      </div>
+      <label>RMO or SMO</label>
+      <div class="seg">
+        <label><input type="radio" name="jGrade" value="RMO" required><span>RMO</span></label>
+        <label><input type="radio" name="jGrade" value="SMO"><span>SMO</span></label>
+      </div>
+      <label for="jInt">Interests <span class="note">(optional)</span></label>
+      <input id="jInt" maxlength="120" placeholder="e.g. hiking, board games, coffee">
+      <p class="note">Only the details above are shared with other NOSH members. Never post patient information in NOSH.</p>
+      <button class="btn main" id="joinBtn" type="submit">Join NOSH</button>
+      <p id="joinErr" class="err" role="alert"></p>
+    </form>
+  </section>
+
+  <style>
+  #board{padding:22px 0 48px}
+  .faces{display:flex;align-items:center;gap:14px;background:var(--mint);border-radius:20px;padding:14px 18px;margin-bottom:16px}
+  .faces b{font-family:Fredoka,sans-serif;font-size:34px;line-height:1}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .filters button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+  .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+  .ev{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;border:2px solid var(--line)}
+  .ev h3{font-size:21px;margin-bottom:4px}
+  .when{color:var(--soft);font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--mint)}
+  .tag.k{background:var(--peach)}.tag.e{background:var(--sky)}
+  .host{font-size:15px}
+  .going{margin:10px 0;font-size:15px}
+  .going strong{font-family:Fredoka,sans-serif;font-size:17px}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .reps{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px}
+  .rep{font-size:15px;margin:4px 0;overflow-wrap:anywhere}
+  .rep .x{border:0;background:none;color:var(--soft);cursor:pointer;font-size:13px;padding:4px 6px}
+  .repForm{display:flex;gap:8px;margin-top:8px}
+  .repForm input{min-height:42px}
+  .empty{background:var(--lilac);border-radius:22px;padding:24px;text-align:center}
+  </style>
+  <section id="board" class="hide">
+    <div class="faces"><b id="facesN">0</b><div><strong>New faces met</strong><br><span class="note">Different people you've been to a plan with</span></div></div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="post" class="hide" style="padding:22px 0 48px">
+    <h2 id="postTitle">Post a plan</h2>
+    <form id="postForm">
+      <label for="pTitle">What's the plan?</label>
+      <input id="pTitle" maxlength="60" required placeholder="e.g. Sunset walk at Tāhunanui">
+      <div class="grid2">
+        <div><label for="pDate">Date</label><input id="pDate" type="date" required></div>
+        <div><label for="pTime">Start time</label><input id="pTime" type="time" required></div>
+      </div>
+      <label for="pPlace">Where?</label>
+      <input id="pPlace" maxlength="80" required placeholder="e.g. Tāhunanui café">
+      <label for="pDetails">Details <span class="note">(optional)</span></label>
+      <textarea id="pDetails" maxlength="300" placeholder="What to bring, where to meet, how long"></textarea>
+      <label>Type</label>
+      <div class="seg" id="pAct"></div>
+      <label>Effort</label>
+      <div class="seg" id="pEff"></div>
+      <label>Kids and families</label>
+      <div class="seg">
+        <label><input type="radio" name="pKids" value="yes"><span>Kids ok</span></label>
+        <label><input type="radio" name="pKids" value="no" checked><span>Adults only</span></label>
+      </div>
+      <label for="pSpots">Spot limit <span class="note">(optional, includes you)</span></label>
+      <input id="pSpots" type="number" min="2" max="100" inputmode="numeric" placeholder="No limit">
+      <p class="note">No patient information, please.</p>
+      <div class="acts">
+        <button class="btn main" id="postBtn" type="submit">Post plan</button>
+        <button class="btn ghost hide" id="cancelEdit" type="button">Cancel</button>
+      </div>
+      <p id="postErr" class="err" role="alert"></p>
+    </form>
+  </section>
+
+  <style>
+  .people{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+  .people li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;overflow-wrap:anywhere}
+  </style>
+  <section id="me" class="hide" style="padding:22px 0 48px">
+    <h2>My details</h2>
+    <form id="meForm">
+      <div class="grid2">
+        <div><label for="mName">First name or nickname</label><input id="mName" maxlength="30" required></div>
+        <div><label for="mDept">Department</label><input id="mDept" list="depts" maxlength="40" required></div>
+      </div>
+      <label>RMO or SMO</label>
+      <div class="seg">
+        <label><input type="radio" name="mGrade" value="RMO"><span>RMO</span></label>
+        <label><input type="radio" name="mGrade" value="SMO"><span>SMO</span></label>
+      </div>
+      <label for="mInt">Interests</label>
+      <input id="mInt" maxlength="120">
+      <div class="acts"><button class="btn main" type="submit">Save</button></div>
+    </form>
+    <h2 style="margin-top:32px">Who's on NOSH</h2>
+    <ul class="people" id="people"></ul>
+    <p class="note" style="margin-top:28px">NOSH is run by Nelson doctors, for fun. It is not an official Health NZ service. You stay signed in on this phone; if you change phones, just join again with the code.</p>
+  </section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:calc(100% - 32px);z-index:9}
+</style>
+<div id="toast" class="hide" role="status"></div>
+<datalist id="depts"><option>Anaesthetics<option>Cardiology<option>ED<option>General Medicine<option>General Surgery<option>ICU<option>O&amp;G<option>Ophthalmology<option>Orthopaedics<option>Paediatrics<option>Psychiatry<option>Radiology<option>Renal<option>Urology</datalist>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL = 'https://zpcpbaasrskftmtexapx.supabase.co';
+const SB_KEY = 'sb_publishable_saGCiLOZhSzXaLKwjZrrJw_0cJgL0kR';
+const ACTS = ['Outdoors','Food','Games','Creative','Other'];
+const EFFS = ['Chill','Moderate','Hard'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = new Intl.DateTimeFormat('en-NZ',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Pacific/Auckland'});
+
+let sb, me = null, profiles = {}, events = [], rsvps = [], replies = [], filter = 'All', editing = null;
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),3200);}
+function nice(err){const m=err?.message||String(err);if(/invite code/i.test(m))return'That invite code isn\'t right. Check the NOSH WhatsApp group.';if(/full/i.test(m))return'Sorry, this plan is full.';if(/anonymous/i.test(m))return'Joining is switched off at the moment. Ask the organisers.';return'Something went wrong: '+m;}
+
+function show(view){
+  for(const v of ['loading','join','board','post','me'])$(v).classList.toggle('hide',v!==view);
+  $('nav').classList.toggle('hide',!me);
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.go===view?'page':'false');
+  window.scrollTo(0,0);
+}
+
+function segs(el,name,opts){el.innerHTML=opts.map((o,i)=>`<label><input type="radio" name="${name}" value="${o}" ${i===0?'checked':''}><span>${o}</span></label>`).join('');}
+segs($('pAct'),'pAct',ACTS);segs($('pEff'),'pEff',EFFS);
+const radio = name => document.querySelector(`input[name=${name}]:checked`)?.value;
+const setRadio = (name,val) => {const r=document.querySelector(`input[name=${name}][value="${val}"]`);if(r)r.checked=true;};
+
+async function loadMe(){
+  const {data:{user}} = await sb.auth.getUser();
+  if(!user){me=null;return;}
+  const {data} = await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  me = data;
+}
+
+async function loadAll(){
+  const since = new Date(Date.now()-3*3600e3).toISOString();
+  const [p,e,f] = await Promise.all([
+    sb.from('profiles').select('id,nickname,department,grade,interests'),
+    sb.from('events').select('*').gte('starts_at',since).order('starts_at'),
+    sb.rpc('new_faces',{p_user:me.id})
+  ]);
+  if(p.error||e.error)throw(p.error||e.error);
+  profiles = Object.fromEntries((p.data||[]).map(x=>[x.id,x]));
+  events = e.data||[];
+  const ids = events.map(x=>x.id);
+  if(ids.length){
+    const [r,c] = await Promise.all([
+      sb.from('rsvps').select('*').in('event_id',ids),
+      sb.from('replies').select('*').in('event_id',ids).order('created_at')
+    ]);
+    rsvps = r.data||[]; replies = c.data||[];
+  } else {rsvps=[];replies=[];}
+  $('facesN').textContent = f.data ?? 0;
+  renderBoard(); renderPeople();
+}
+
+const who = id => profiles[id] ? `${profiles[id].nickname} (${profiles[id].department})` : 'Someone';
+
+function renderFilters(){
+  const opts=['All','Kids ok',...ACTS.slice(0,4)];
+  $('filters').innerHTML=opts.map(o=>`<button type="button" data-f="${o}" aria-pressed="${o===filter}">${o}</button>`).join('');
+}
+
+function renderBoard(){
+  renderFilters();
+  const list = events.filter(e=>filter==='All'||(filter==='Kids ok'?e.kids_ok:e.activity===filter));
+  if(!list.length){$('list').innerHTML=`<div class="empty"><h3>No plans yet</h3><p>Be the first: a coffee for two counts.</p><button class="btn main" data-go="post" type="button">Post a plan</button></div>`;return;}
+  $('list').innerHTML = list.map(e=>{
+    const going = rsvps.filter(r=>r.event_id===e.id);
+    const imIn = going.some(r=>r.user_id===me.id);
+    const depts = new Set(going.map(r=>profiles[r.user_id]?.department).filter(Boolean));
+    const left = e.spot_limit ? e.spot_limit-going.length : null;
+    const full = left!==null && left<=0;
+    const mine = e.host_id===me.id;
+    const reps = replies.filter(r=>r.event_id===e.id);
+    return `<article class="ev" data-id="${e.id}">
+      <h3>${esc(e.title)}</h3>
+      <div class="when">${esc(fmt.format(new Date(e.starts_at)))} · ${esc(e.place)}</div>
+      <div class="tags">${e.kids_ok?'<span class="tag k">Kids ok</span>':''}<span class="tag">${esc(e.activity)}</span><span class="tag e">${esc(e.effort)}</span></div>
+      ${e.details?`<p style="margin:0 0 8px;overflow-wrap:anywhere">${esc(e.details)}</p>`:''}
+      <div class="host">Hosted by <strong>${esc(who(e.host_id))}</strong></div>
+      <div class="going"><strong>${going.length} going</strong>${depts.size>1?` · ${depts.size} departments`:''}${left!==null?` · ${full?'full':left+' spot'+(left===1?'':'s')+' left'}`:''}<br><span class="note">${going.map(r=>esc(who(r.user_id))).join(', ')}</span></div>
+      <div class="acts">
+        ${mine?'':(imIn?`<button class="btn" data-a="leave" type="button">Can't make it</button>`:`<button class="btn main" data-a="join" type="button" ${full?'disabled':''}>I'm in</button>`)}
+        <button class="btn ghost" data-a="share" type="button">Share to WhatsApp</button>
+        ${mine?`<button class="btn ghost" data-a="edit" type="button">Edit</button>`:''}
+        ${(mine||me.is_admin)?`<button class="btn ghost" data-a="del" type="button">Delete</button>`:''}
+      </div>
+      <div class="reps">
+        ${reps.map(r=>`<div class="rep"><strong>${esc(profiles[r.user_id]?.nickname||'Someone')}:</strong> ${esc(r.body)}${(r.user_id===me.id||me.is_admin)?` <button class="x" data-a="unrep" data-r="${r.id}" type="button" aria-label="Delete reply">delete</button>`:''}</div>`).join('')}
+        <form class="repForm" data-a="rep"><input maxlength="140" placeholder="Quick reply" aria-label="Quick reply"><button class="btn" type="submit">Send</button></form>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function renderPeople(){
+  const ps = Object.values(profiles).sort((a,b)=>a.nickname.localeCompare(b.nickname));
+  $('people').innerHTML = ps.map(p=>`<li><strong>${esc(p.nickname)}</strong> · ${esc(p.department)} · ${esc(p.grade)}${p.interests?`<br><span class="note">${esc(p.interests)}</span>`:''}</li>`).join('');
+}
+
+function fillMe(){$('mName').value=me.nickname;$('mDept').value=me.department;setRadio('mGrade',me.grade);$('mInt').value=me.interests||'';}
+
+function go(view){
+  if(view==='post'&&!editing)resetPost();
+  if(view==='me')fillMe();
+  show(view);
+}
+
+function resetPost(){
+  editing=null;$('postForm').reset();$('postTitle').textContent='Post a plan';$('postBtn').textContent='Post plan';$('cancelEdit').classList.add('hide');$('postErr').textContent='';
+  setRadio('pAct','Outdoors');setRadio('pEff','Chill');setRadio('pKids','no');
+}
+
+document.addEventListener('click', async ev=>{
+  const g = ev.target.closest('[data-go]');
+  if(g){editing=null;go(g.dataset.go);return;}
+  const f = ev.target.closest('[data-f]');
+  if(f){filter=f.dataset.f;renderBoard();return;}
+  const b = ev.target.closest('button[data-a]');
+  if(!b)return;
+  const card = b.closest('.ev'); const id = card?.dataset.id; const e = events.find(x=>x.id===id);
+  try{
+    if(b.dataset.a==='join'){b.disabled=true;const {error}=await sb.from('rsvps').insert({event_id:id,user_id:me.id});if(error)throw error;toast("You're in!");await loadAll();}
+    if(b.dataset.a==='leave'){const {error}=await sb.from('rsvps').delete().eq('event_id',id).eq('user_id',me.id);if(error)throw error;await loadAll();}
+    if(b.dataset.a==='share'){
+      const text=`NOSH plan: ${e.title}\n${fmt.format(new Date(e.starts_at))} · ${e.place}\nTap "I'm in" on NOSH: ${location.origin}${location.pathname}`;
+      window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+    }
+    if(b.dataset.a==='edit'){
+      editing=id;resetPostFor(e);show('post');
+    }
+    if(b.dataset.a==='del'){
+      if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete';},4000);return;}
+      const {error}=await sb.from('events').delete().eq('id',id);if(error)throw error;toast('Plan deleted');await loadAll();
+    }
+    if(b.dataset.a==='unrep'){const {error}=await sb.from('replies').delete().eq('id',b.dataset.r);if(error)throw error;await loadAll();}
+  }catch(err){toast(nice(err));b.disabled=false;}
+});
+
+function resetPostFor(e){
+  resetPost();editing=e.id;
+  const d=new Date(e.starts_at);
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Pacific/Auckland',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(p=>[p.type,p.value]));
+  $('pTitle').value=e.title;$('pDate').value=`${parts.year}-${parts.month}-${parts.day}`;$('pTime').value=`${parts.hour}:${parts.minute}`;
+  $('pPlace').value=e.place;$('pDetails').value=e.details||'';setRadio('pAct',e.activity);setRadio('pEff',e.effort);setRadio('pKids',e.kids_ok?'yes':'no');$('pSpots').value=e.spot_limit||'';
+  $('postTitle').textContent='Edit plan';$('postBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');
+}
+
+document.addEventListener('submit', async ev=>{
+  const form = ev.target; ev.preventDefault();
+  if(form.dataset.a==='rep'){
+    const input=form.querySelector('input');const body=input.value.trim();if(!body)return;
+    const id=form.closest('.ev').dataset.id;
+    const {error}=await sb.from('replies').insert({event_id:id,user_id:me.id,body});
+    if(error)return toast(nice(error));
+    input.value='';await loadAll();
+  }
+});
+
+$('cancelEdit').onclick=()=>{editing=null;show('board');};
+
+$('joinForm').onsubmit = async ev=>{
+  ev.preventDefault();$('joinErr').textContent='';const btn=$('joinBtn');btn.disabled=true;
+  try{
+    let {data:{session}} = await sb.auth.getSession();
+    if(!session){const {error}=await sb.auth.signInAnonymously();if(error)throw error;}
+    const {error}=await sb.rpc('join_nosh',{code:$('jCode').value,p_nickname:$('jName').value,p_department:$('jDept').value,p_grade:radio('jGrade'),p_interests:$('jInt').value});
+    if(error)throw error;
+    await loadMe();await loadAll();history.replaceState(null,'',location.pathname);show('board');toast('Welcome to NOSH!');
+  }catch(err){$('joinErr').textContent=nice(err);}
+  btn.disabled=false;
+};
+
+$('postForm').onsubmit = async ev=>{
+  ev.preventDefault();$('postErr').textContent='';const btn=$('postBtn');btn.disabled=true;
+  const starts=new Date(`${$('pDate').value}T${$('pTime').value}`);
+  const row={title:$('pTitle').value.trim(),starts_at:starts.toISOString(),place:$('pPlace').value.trim(),details:$('pDetails').value.trim()||null,activity:radio('pAct'),effort:radio('pEff'),kids_ok:radio('pKids')==='yes',spot_limit:$('pSpots').value?Number($('pSpots').value):null};
+  try{
+    const q = editing ? sb.from('events').update(row).eq('id',editing) : sb.from('events').insert({...row,host_id:me.id});
+    const {error}=await q;if(error)throw error;
+    toast(editing?'Plan updated':'Plan posted!');editing=null;await loadAll();show('board');
+  }catch(err){$('postErr').textContent=nice(err);}
+  btn.disabled=false;
+};
+
+$('meForm').onsubmit = async ev=>{
+  ev.preventDefault();
+  const row={nickname:$('mName').value.trim(),department:$('mDept').value.trim(),grade:radio('mGrade'),interests:$('mInt').value.trim()||null};
+  const {error}=await sb.from('profiles').update(row).eq('id',me.id);
+  if(error)return toast(nice(error));
+  Object.assign(me,row);toast('Saved');await loadAll();
+};
+
+async function start(){
+  if(!window.supabase){$('loading').textContent='NOSH could not load. Check your connection and refresh.';return;}
+  sb = window.supabase.createClient(SB_URL,SB_KEY);
+  const code=new URLSearchParams(location.search).get('code');if(code)$('jCode').value=code;
+  try{
+    const {data:{session}} = await sb.auth.getSession();
+    if(session)await loadMe();
+    if(me){await loadAll();show('board');}else show('join');
+  }catch(err){$('loading').textContent=nice(err);}
+}
+start();
+setInterval(()=>{if(me&&!document.hidden&&!$('board').classList.contains('hide')&&!document.activeElement?.closest('#list'))loadAll().catch(()=>{});},60000);
+}
+</script>
+</body>
+</html>
