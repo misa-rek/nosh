@@ -101,7 +101,7 @@ a{color:var(--acc)}
       <ul class="pts">
         <li><span class="dot" style="background:var(--mint)"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.5 3-5 6-5s5.2 1.5 6 5M15 15c3 0 5 1.5 6 4.5"/></svg></span><span><strong>For all Nelson Hospital doctors.</strong> RMOs and SMOs, every department. New to Nelson? Even better.</span></li>
         <li><span class="dot" style="background:var(--peach)"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0zM9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg></span><span><strong>Not just exercise.</strong> Walks and rides, but also dinners, games, crafts and coffee.</span></li>
-        <li><span class="dot" style="background:var(--sky)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><span><strong>Families welcome</strong> when the host says so. No points, no pressure.</span></li>
+        <li><span class="dot" style="background:var(--sky)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><span><strong>Low-key and social.</strong> No points, no pressure. A coffee for two counts.</span></li>
       </ul>
       <form id="joinForm">
         <label for="jCode" style="margin-top:0">Invite code</label>
@@ -137,7 +137,7 @@ a{color:var(--acc)}
   .when{color:var(--soft);font-weight:600}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
   .chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--mint)}
-  .chip.k{background:var(--peach)}.chip.e{background:var(--sky)}
+  .chip.e{background:var(--sky)}
   .chip.need{background:#f3c65a;color:#2b2540}.chip.go{background:#2f8f74;color:#fff}
   .going{margin:8px 0;font-size:15px}
   .going strong{font-family:Fredoka,sans-serif;font-size:17px}
@@ -187,11 +187,6 @@ a{color:var(--acc)}
       <div class="seg" id="pAct"></div>
       <label>Effort</label>
       <div class="seg" id="pEff"></div>
-      <label>Kids and families</label>
-      <div class="seg">
-        <label><input type="radio" name="pKids" value="yes"><span>Kids ok</span></label>
-        <label><input type="radio" name="pKids" value="no" checked><span>Adults only</span></label>
-      </div>
       <div class="grid2">
         <div id="minWrap"><label for="pMin">Goes ahead with <span class="note">(optional)</span></label><input id="pMin" type="number" min="2" max="50" inputmode="numeric" placeholder="e.g. 4 people"></div>
         <div><label for="pSpots">Spot limit <span class="note">(optional)</span></label><input id="pSpots" type="number" min="2" max="100" inputmode="numeric" placeholder="No limit"></div>
@@ -277,21 +272,20 @@ const TINT = {Outdoors:'var(--mint)',Food:'var(--peach)',Games:'var(--sky)',Crea
 const ACTS = Object.keys(ICONS), EFFS = ['Chill','Moderate','Hard'];
 const icon = a => `<svg class="ico" viewBox="0 0 24 24">${ICONS[a]||ICONS.Other}</svg>`;
 const IDEAS = [
-  {t:'Coffee after a shift',a:'Food',e:'Chill',k:false,p:'Near the hospital'},
-  {t:'Sunset walk at Tāhunanui',a:'Outdoors',e:'Chill',k:true,p:'Tāhunanui Beach'},
-  {t:'Swim at Tāhunanui',a:'Outdoors',e:'Moderate',k:true,p:'Tāhunanui Beach'},
-  {t:'Centre of NZ walk',a:'Outdoors',e:'Moderate',k:true,p:'Botanic Reserve, Milton St'},
-  {t:'Board games night',a:'Games',e:'Chill',k:false,p:''},
-  {t:'Quiz night',a:'Games',e:'Chill',k:false,p:'',m:4},
-  {t:'Potluck dinner',a:'Food',e:'Chill',k:true,p:''},
-  {t:'Craft night',a:'Creative',e:'Chill',k:false,p:''}
+  {t:'Coffee after a shift',a:'Food',e:'Chill',p:'Near the hospital'},
+  {t:'Sunset walk at Tāhunanui',a:'Outdoors',e:'Chill',p:'Tāhunanui Beach'},
+  {t:'Swim at Tāhunanui',a:'Outdoors',e:'Moderate',p:'Tāhunanui Beach'},
+  {t:'Centre of NZ walk',a:'Outdoors',e:'Moderate',p:'Botanic Reserve, Milton St'},
+  {t:'Board games night',a:'Games',e:'Chill',p:''},
+  {t:'Quiz night',a:'Games',e:'Chill',p:'',m:4},
+  {t:'Potluck dinner',a:'Food',e:'Chill',p:''},
+  {t:'Craft night',a:'Creative',e:'Chill',p:''}
 ];
 // Real Nelson events, checked 16 Dec 2026. Weekly ones get the next date automatically.
 const SOON = [
-  {t:'Nelson Saturday Market',weekly:6,time:'09:00',p:'Montgomery Square',a:'Food',e:'Chill',k:true,note:'Every Saturday 8am to 1pm'},
-  {t:'parkrun at Neale Park',weekly:6,time:'08:00',p:'Neale Park, North Rd entrance',a:'Outdoors',e:'Moderate',k:true,note:'Free 5 km run or walk, Saturdays 8am'},
-  {t:'The Ninja Run',date:'2027-02-19',time:'15:00',p:'Saxton Field',a:'Outdoors',e:'Moderate',k:true,note:'Family obstacle fun'},
-  {t:'Gypsy Pickers at The Boathouse',date:'2027-02-20',time:'20:00',p:'The Boathouse, Nelson',a:'Other',e:'Chill',k:false,note:'Live music'}
+  {t:'Nelson Saturday Market',weekly:6,time:'09:00',p:'Montgomery Square',a:'Food',e:'Chill',note:'Every Saturday 8am to 1pm'},
+  {t:'parkrun at Neale Park',weekly:6,time:'08:00',p:'Neale Park, North Rd entrance',a:'Outdoors',e:'Moderate',note:'Free 5 km run or walk, Saturdays 8am'},
+  {t:'Gypsy Pickers at The Boathouse',date:'2027-02-20',time:'20:00',p:'The Boathouse, Nelson',a:'Other',e:'Chill',note:'Live music'}
 ];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -375,9 +369,9 @@ async function loadAll(){
 const who = id => profiles[id] ? `${profiles[id].nickname} (${profiles[id].department})` : 'Someone';
 
 function renderBoard(){
-  const opts=['All','Kids ok',...ACTS.slice(0,4)];
+  const opts=['All',...ACTS.slice(0,4)];
   $('filters').innerHTML=opts.map(o=>`<button type="button" data-f="${o}" aria-pressed="${o===filter}">${o}</button>`).join('');
-  const list = events.filter(e=>filter==='All'||(filter==='Kids ok'?e.kids_ok:e.activity===filter));
+  const list = events.filter(e=>filter==='All'||e.activity===filter);
   if(!list.length){$('list').innerHTML=`<div class="empty"><h3>${events.length?'Nothing here yet':'No plans yet'}</h3><p style="margin:0">Pick an idea below to start one.</p></div>`;return;}
   $('list').innerHTML = list.map(e=>{
     const going = rsvps.filter(r=>r.event_id===e.id);
@@ -393,7 +387,7 @@ function renderBoard(){
       <div>
         <h3>${esc(e.title)}</h3>
         <div class="when">${esc(fmt.format(new Date(e.starts_at)))} · ${esc(e.place)}</div>
-        <div class="chips">${need!==null?(need>0?`<span class="chip need">Needs ${need} more</span>`:'<span class="chip go">Going ahead!</span>'):''}${e.kids_ok?'<span class="chip k">Kids ok</span>':''}<span class="chip">${esc(e.activity)}</span><span class="chip e">${esc(e.effort)}</span></div>
+        <div class="chips">${need!==null?(need>0?`<span class="chip need">Needs ${need} more</span>`:'<span class="chip go">Going ahead!</span>'):''}<span class="chip">${esc(e.activity)}</span><span class="chip e">${esc(e.effort)}</span></div>
         ${e.details?`<p style="margin:0 0 6px;overflow-wrap:anywhere">${esc(e.details)}</p>`:''}
         <div class="going"><strong>${going.length} going</strong>${depts.size>1?` · ${depts.size} departments`:''}${left!==null?` · ${full?'full':left+' spot'+(left===1?'':'s')+' left'}`:''}<br><span class="note">Host: ${esc(who(e.host_id))}${going.length>1?' · with '+going.filter(r=>r.user_id!==e.host_id).map(r=>esc(who(r.user_id))).join(', '):''}</span></div>
         <div class="acts">
@@ -421,11 +415,11 @@ function fillMe(){$('mName').value=me.nickname;$('mDept').value=me.department;se
 function resetPost(){
   editing=null;$('postForm').reset();$('postTitle').textContent='Post a plan';$('postBtn').textContent='Post plan';$('cancelEdit').classList.add('hide');$('postErr').textContent='';
   $('ideaHint').classList.remove('hide');$('postIdeas').classList.remove('hide');
-  setRadio('pAct','Outdoors');setRadio('pEff','Chill');setRadio('pKids','no');
+  setRadio('pAct','Outdoors');setRadio('pEff','Chill');
 }
 function prefill(x,date,time){
   resetPost();
-  $('pTitle').value=x.t;$('pPlace').value=x.p||'';setRadio('pAct',x.a);setRadio('pEff',x.e);setRadio('pKids',x.k?'yes':'no');
+  $('pTitle').value=x.t;$('pPlace').value=x.p||'';setRadio('pAct',x.a);setRadio('pEff',x.e);
   if(x.m&&hasMin)$('pMin').value=x.m;
   if(date)$('pDate').value=date; if(time)$('pTime').value=time;
   show('post');
@@ -465,7 +459,7 @@ function editPost(e){
   resetPost();editing=e.id;
   const p=ymd(new Date(e.starts_at));
   $('pTitle').value=e.title;$('pDate').value=`${p.year}-${p.month}-${p.day}`;$('pTime').value=`${p.hour}:${p.minute}`;
-  $('pPlace').value=e.place;$('pDetails').value=e.details||'';setRadio('pAct',e.activity);setRadio('pEff',e.effort);setRadio('pKids',e.kids_ok?'yes':'no');
+  $('pPlace').value=e.place;$('pDetails').value=e.details||'';setRadio('pAct',e.activity);setRadio('pEff',e.effort);
   $('pSpots').value=e.spot_limit||'';$('pMin').value=e.min_people||'';
   $('postTitle').textContent='Edit plan';$('postBtn').textContent='Save changes';$('cancelEdit').classList.remove('hide');
   $('ideaHint').classList.add('hide');$('postIdeas').classList.add('hide');
@@ -499,7 +493,7 @@ $('joinForm').onsubmit = async ev=>{
 $('postForm').onsubmit = async ev=>{
   ev.preventDefault();$('postErr').textContent='';const btn=$('postBtn');btn.disabled=true;
   const starts=new Date(`${$('pDate').value}T${$('pTime').value}`);
-  const row={title:$('pTitle').value.trim(),starts_at:starts.toISOString(),place:$('pPlace').value.trim(),details:$('pDetails').value.trim()||null,activity:radio('pAct'),effort:radio('pEff'),kids_ok:radio('pKids')==='yes',spot_limit:$('pSpots').value?Number($('pSpots').value):null};
+  const row={title:$('pTitle').value.trim(),starts_at:starts.toISOString(),place:$('pPlace').value.trim(),details:$('pDetails').value.trim()||null,activity:radio('pAct'),effort:radio('pEff'),spot_limit:$('pSpots').value?Number($('pSpots').value):null};
   if(hasMin)row.min_people=$('pMin').value?Number($('pMin').value):null;
   try{
     const q = editing ? sb.from('events').update(row).eq('id',editing) : sb.from('events').insert({...row,host_id:me.id});
